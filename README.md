@@ -33,7 +33,7 @@ It runs from its own folder: no installer, no account, no ads and no tracking.
 
 You need Windows 10 or 11 (64-bit).
 
-1. Go to the [latest release](../../releases/latest) and download `Artpile-1.0.0-windows.zip`.
+1. Go to the [latest release](../../releases/latest) and download `Artpile-1.0.1-windows.zip`.
 2. Right-click the zip and choose **Extract All**. Pick a folder you can save files in, such as Documents. Don't start Artpile from inside the zip.
 3. Open `Artpile.exe`.
 

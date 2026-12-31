@@ -134,19 +134,56 @@ def identical(one, other):
         return False
 
 
-def move(db_path, pairs, tell, wanted, bin_=recycle):
-    """pairs: [(extra, kept)]. Moves the extras, each only after it was compared completely with the one that stays.
+def alike(one, other):
+    """Compares the start, middle and end of two files. Enough for two copies of the same post, and much less to read."""
+    try:
+        size = os.path.getsize(one)
+        if os.path.samefile(one, other) or size != os.path.getsize(other):
+            return False
+        with open(one, "rb") as a, open(other, "rb") as b:
+            for start in sorted({0, max(0, (size - SAMPLE) // 2), max(0, size - SAMPLE)}):
+                a.seek(start)
+                b.seek(start)
+                if a.read(SAMPLE) != b.read(SAMPLE):
+                    return False
+        return True
+    except OSError:
+        return False
+
+
+def present(paths):
+    """Those that are on the disk. Lists each folder once, which is much faster than asking for every file."""
+    folders = {}
+    for path in paths:
+        folders.setdefault(os.path.dirname(path), []).append(path)
+    found = set()
+    for folder, inside in folders.items():
+        try:
+            names = {name.lower() for name in os.listdir(folder)}
+        except FileNotFoundError:
+            continue
+        except OSError:  # can't tell, so they stay on the list
+            found.update(inside)
+            continue
+        found.update(path for path in inside if os.path.basename(path).lower() in names)
+    return found
+
+
+def move(db_path, pairs, tell, wanted, bin_=recycle, full=True, went=lambda paths: None):
+    """pairs: [(extra, kept)]. Moves the extras, each only after it was compared with the one that stays:
+    completely, or with full=False only in a few places when both have the same number. went(paths) is told after each batch.
     Returns (paths that went, paths that stayed)."""
+    pairs = sorted(pairs, key=lambda pair: pair[0].path)  # by folder, which a hard disk reads fastest
     gone, stayed = [], []
     for start in range(0, len(pairs), BATCH):
         if not wanted():
             break
-        ready = []
+        ready, before = [], len(gone)
         for extra, kept in pairs[start:start + BATCH]:
             if not wanted():
                 break
-            (ready.append((extra, kept)) if identical(extra.path, kept.path) else stayed.append(extra.path))
-        if ready:
+            (ready.append((extra, kept)) if (alike if not full and extra.image_id == kept.image_id else identical)(extra.path, kept.path) else stayed.append(extra.path))
+        if ready and wanted():
             bin_([path for extra, _kept in ready for path in with_text_file(extra.path)])
             history = History(db_path)
             try:
@@ -158,6 +195,7 @@ def move(db_path, pairs, tell, wanted, bin_=recycle):
                         gone.append(extra.path)
             finally:
                 history.close()
+        went(gone[before:])
         tell(len(gone) + len(stayed), len(pairs))
     logging.info("Duplicates: %d moved to the Recycle Bin, %d stayed", len(gone), len(stayed))
     return gone, stayed
@@ -174,6 +212,7 @@ class Duplicates(Plain):
         self.back, self.leaving = back, False
         self.app, self.db_path, self.root, self.begin = app, db_path, root, begin
         self.number, self.working, self.moving = 0, False, False
+        self.full = False            # whether the list came from "Any identical files"
         self.rows = []               # [extra, group]; the first of a group is kept
         self.off = set()             # paths without a tick
         self.groups = {}             # while searching: number -> group
@@ -237,7 +276,7 @@ class Duplicates(Plain):
         self.go = ctk.CTkButton(foot, text="Move to Recycle Bin", height=34, corner_radius=7, fg_color=STOP, hover_color=STOP_HOVER,
                                 text_color="#ffffff", text_color_disabled=MUTED, font=ctk.CTkFont(STRONG, 13), command=self._move)
         self.go.pack(side="right")
-        Tooltip([self.go], "Each file under Remove is first compared completely with the one under Keep. Its text file goes along.")
+        Tooltip([self.go], "Each file under Remove is first compared with the one under Keep. Its text file goes along.")
         self.loader = Loader(lambda *picture: app.messages.put(("copy_picture", (self, picture))))
         self._explain()
         self._count()
@@ -251,11 +290,12 @@ class Duplicates(Plain):
 
     def look(self):
         if self.moving:
-            return
+            return self._halt()
         if self.working:
             return self.stop()
         self.number += 1
         number, everything = self.number, WAYS[self.way.get()]
+        self.full = everything
         self.rows, self.off, self.groups, self.chosen = [], set(), {}, set()
         self.pictures.clear()
         self.started = (time.monotonic(), None)
@@ -282,9 +322,15 @@ class Duplicates(Plain):
             self._busy(False, "Stopped. These were found so far." if self.rows else "Stopped. Search again to go on.")
             self._count()
 
+    def _halt(self):
+        """Stops moving, after the files that Windows is busy with."""
+        self.number += 1
+        self.search.configure(state="disabled")
+        self.status.configure(text="Stopping")
+
     def _busy(self, on, text):
         self.working = on
-        self.search.configure(text="Stop" if on else "Search")
+        self.search.configure(text="Stop" if on else "Search", state="normal")
         self.way.configure(state="disabled" if on else "normal")
         self.status.configure(text=text)
         (self.spinner.start if on else self.spinner.stop)()
@@ -432,29 +478,52 @@ class Duplicates(Plain):
             return
         self.number += 1
         number, self.moving, self.started = self.number, True, (time.monotonic(), None)
+        self.rows.sort(key=lambda row: row[0].path)  # the order they go in, so the list gets shorter from the top
+        self.at = 0
+        self.canvas.yview_moveto(0)
         self._busy(True, "Comparing and moving")
         self._count()
-        hwnd, say = int(self.app.wm_frame(), 16), self.app.messages.put
+        self._later()
+        files = {copy.path for _copy, group in self.rows for copy in group}
+        hwnd, say, full = int(self.app.wm_frame(), 16), self.app.messages.put, self.full
 
         def work():
             try:
                 answer = move(self.db_path, pairs, lambda done, total: say(("copies_step", (self, number, done, total))),
-                              lambda: self.number == number, lambda paths: recycle(paths, hwnd))
+                              lambda: self.number == number, lambda paths: recycle(paths, hwnd), full,
+                              lambda paths: say(("copies_went", (self, paths))))
             except Exception as e:
                 logging.exception("Moving duplicates failed")
                 answer = [], [str(e)]
-            say(("copies_moved", (self, *answer)))
+            there = None
+            if not self.leaving and os.path.isdir(self.root):
+                there = present(files)
+            say(("copies_moved", (self, *answer, self.number != number, there)))
         threading.Thread(target=work, daemon=True).start()
 
-    def moved(self, _gone, stayed):
+    def went(self, paths):
+        """Takes files off the list while the others are still being moved."""
+        self._keep_only(lambda path, paths=set(paths): path not in paths)
+
+    def _keep_only(self, there):
+        """Leaves the groups that still have more than one file."""
+        for _copy, group in self.rows:
+            if not all(there(copy.path) for copy in group):
+                group[:] = [copy for copy in group if there(copy.path)]
+        self.rows = [row for row in self.rows if any(row[0] is copy for copy in row[1][1:])]
+        self.at = max(0, min(self.at, len(self.rows) - 1))
+        self._count()
+        self._later()
+
+    def moved(self, _gone, stayed, stopped=False, there=None):
         """Afterwards the list shows what is left on the disk."""
         self.moving = False
         if self.leaving:
             return self.close()
-        for row in self.rows:
-            row[1][:] = [copy for copy in row[1] if copy is row[1][0] or os.path.exists(copy.path)]
-        self.rows = [row for row in self.rows if row[0] in row[1]]
-        freed = f"{len(_gone):,} moved to the Recycle Bin."
+        self._keep_only(lambda path: there is None or path in there)
+        self.canvas.yview_moveto(0)
+        freed = f"{'Stopped. ' if stopped else ''}{len(_gone):,} moved to the Recycle Bin."
+        freed += f" {len(self.rows):,} left." if stopped else ""
         self._busy(False, freed + (f" {len(stayed):,} stayed, because they turned out to differ or were in use." if stayed else ""))
         self._count()
         self._later()
@@ -462,9 +531,7 @@ class Duplicates(Plain):
     def close(self):
         if self.moving:
             self.leaving = True
-            self.number += 1  # stops after the files it is busy with
-            self.status.configure(text="Stopping")
-            return
+            return self._halt()
         self.number += 1
         self.loader.want([])
         self.destroy()
@@ -520,11 +587,12 @@ class Duplicates(Plain):
             if on:
                 c.create_line(x - r * .5, center, x - r * .1, center + r * .45, x + r * .55, center - r * .45, fill=PANEL[dark], width=px(2))
             for file, middle in zip((group[0], copy), self._middles()):
-                video = file.path.lower().endswith((".mp4", ".webm"))
-                if file.path not in self.pictures:
-                    jobs.append((file.path, thumb, File(file.path, "", "", video, key=f"{file.image_id}_HD")))
-                elif self.pictures[file.path]:
-                    c.create_image(middle, center, image=self.pictures[file.path])
+                source = group[0] if self.moving else file  # a file that is about to go must not be open, and the other one looks the same
+                video = source.path.lower().endswith((".mp4", ".webm"))
+                if source.path not in self.pictures:
+                    jobs.append((source.path, thumb, File(source.path, "", "", video, key=f"{source.image_id}_HD")))
+                elif self.pictures[source.path]:
+                    c.create_image(middle, center, image=self.pictures[source.path])
                     if video:
                         play_mark(c, middle, center, thumb // 9)
                 else:

@@ -1775,15 +1775,15 @@ class App(ctk.CTk):
                 self._show_favourites(*text)
             elif kind == "heart_thumbnail":
                 self.heart_list.receive(*text)
-            elif kind in ("copies", "copies_step", "copies_part", "copy_picture"):
+            elif kind in ("copies", "copies_step", "copies_part", "copies_went", "copy_picture"):
                 window, *rest = text
                 if window.winfo_exists():
-                    {"copies": window.found, "copies_step": window.step, "copies_part": window.part, "copy_picture": lambda picture: window.picture(*picture)}[kind](*rest)
+                    {"copies": window.found, "copies_step": window.step, "copies_part": window.part, "copies_went": window.went, "copy_picture": lambda picture: window.picture(*picture)}[kind](*rest)
             elif kind == "copies_moved":
-                window, gone, stayed = text
+                window, gone, stayed, stopped, there = text
                 self._end_work()
                 if window.winfo_exists():
-                    window.moved(gone, stayed)
+                    window.moved(gone, stayed, stopped, there)
                 self._forget_paths(gone)
                 self._scan_library()
                 self._search()
