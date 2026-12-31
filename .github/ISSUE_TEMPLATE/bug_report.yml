@@ -1,0 +1,26 @@
+name: Something doesn't work
+description: Tell what went wrong in Artpile
+body:
+  - type: markdown
+    attributes:
+      value: Please don't share your Civitai API key or adult pictures here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Say what you did, what happened and what you expected.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Which version of Artpile and Windows?
+      placeholder: Artpile 1.0.0, Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: The last lines of data\log.txt
+      description: Optional. Look through them first, because they can contain names of creators and folders.
+      render: text

@@ -1,0 +1,176 @@
+ARTPILE
+An unofficial downloader and library for images and videos from Civitai.
+Not made by, or connected to, Civitai.
+For adults (18+): depending on your choices it can download adult content.
+
+Double-click "Artpile.exe". Nothing needs installing.
+To move it, move this whole folder: the .exe needs the "app" folder beside it.
+
+  data\              settings, download history, log and the small pictures of the wall
+  image_downloads\   where images go unless you pick another folder
+  source\            the program's code
+
+Starting a download
+  Choose Creator, Model or Tag at the left of the box at the top, type and press Start.
+  Each keeps its own text. A Civitai link that you paste chooses the right one by itself,
+  and so does a # in front of a tag. Separate several with commas.
+  The buttons under the box choose which files you get. "More options" has the rest.
+  While downloading, the creator is on the wall in My Library: the pictures gain their
+  color from the bottom up. The bar at the bottom shows everything together. "Activity"
+  shows each file's progress, and messages such as why a file failed.
+
+The panel at the right
+  Click a picture anywhere to see it there with its prompt, settings and tags. Double-click
+  a picture, or press "View large", for a large window. Click the creator's name to see
+  everything you have from them.
+
+Tabs
+  "Downloads" shows the newest 2,000 files that are still in their folders, also from
+  earlier runs. Search this list by creator, model, file number or words from the prompt.
+  "Favorites" shows the files with a heart. Point at a picture and
+  click the heart in its corner, in any list or in a file's details, or right-click files.
+  In every list of files, double-click a file for the large window. Click selects
+  a file, Ctrl adds or removes one, Shift selects everything from the first to the last
+  one you click, and Ctrl+A selects all. Right-click for more, such as "Delete", or press
+  the Delete key. Click a URL to open it in your browser.
+  The slider next to the view buttons changes the thumbnail size. The list and the
+  thumbnails each keep their own, also in My Library. When not all columns fit in the list, a scroll bar at the
+  bottom shows the rest, or hold Shift and turn the mouse wheel.
+  "Clear list" only empties the list: no files are deleted, and they stay in My Library.
+  In the list view, click a column title to sort by it, and click again to turn the order
+  around. When you look through everything from one creator, "Sort by" has the same
+  choices, also for the thumbnails. "Date posted" is asked from Civitai once and then remembered. It stays empty for
+  files that are no longer on Civitai. Sorting by dimensions reads
+  every file the first time, which can take minutes for thousands of files.
+  "Likes" and "Hearts" are asked from Civitai, and again after a week.
+  "My Library" lists every creator, model, version and tag in your Save to folder.
+  The wall shows them with their newest pictures, the list as lines with columns. Click a
+  picture to see it in the panel, and click a name to see everything you have downloaded
+  for it. "Back" or Esc returns to the wall. The first count of all files can take a minute
+  or so for a large library. After that only changes are counted.
+  Choose which kind to show above the wall. To add one, download it at the top of the
+  window. It is added as soon as you press Start. If that download doesn't finish, the
+  library says so, and "Get new" with "Newer posts only" fetches everything still missing.
+  Point at a card for its tick, "Get new" and the three dots with more choices. With
+  ticks, "Get new" and "Delete" above the wall do everything with a tick.
+  "Delete" asks whether to take entries off the list only, or to delete everything
+  downloaded for them too. Deleting moves the whole folder to the Recycle Bin. Windows
+  asks first if something doesn't fit there. The program then forgets those files, so
+  they can be downloaded again. Downloading an entry again brings it back. Filter
+  by name at the top, and choose the order with "Sort by". The arrow next to it turns the
+  order around. "Get new" asks whether
+  to get newer posts only, everything while skipping files you have, or everything while
+  overwriting them. Your Images/Videos, rating, base model and excluded tag choices count too.
+  The question lists them, and you can leave them out that time. Max files does not
+  apply. "User no longer exists" means Civitai has no user with that name any more. Your
+  files stay, and you can still browse them. After a check you stopped, "Newer posts
+  only" also gets what that check missed.
+
+  In a file's details, "Resources" lists the models, LoRAs and so on that Civitai knows
+  the file was made with. "Open page" shows that one on Civitai. "Tags" shows the tags
+  the file has on Civitai. Both are looked up the first time you open a file, and then
+  saved in the program and at the end of the file's text file, if it has one. "Refresh"
+  looks them up again. After a download from a creator this happens by itself for the
+  new files. What is left when you close the program is done the next time. "Name may
+  not be exact" means the name was worked out from other files. Use the left and right
+  arrow keys to go through the files in the list you came from.
+  Videos can be played there. Click the picture or press the space bar to play or pause.
+  Turn on "Autoplay" to start each video by itself. Autoplay and mute stay as you set them.
+
+  "Delete" (or the Delete key) moves the file and its text file to the Recycle Bin. The
+  program won't download it again, unless "Overwrite existing files" is ticked.
+
+Keyboard
+  Tab goes from one control to the next and Shift+Tab goes back. A light line shows where
+  you are. Space or Enter presses a button, space ticks a box, and the arrow keys go through
+  a row of choices, the tabs and the sliders.
+  Ctrl+1 to Ctrl+3       opens Downloads, My Library or Favorites.
+  Ctrl+F                 goes to the search box.
+  F5                     in My Library: "Get new" for what has a tick, or for the one you
+                         are on.
+  In lists of files      arrow keys, Home, End, Page Up and Page Down go through the files,
+                         and with Shift they select a range. Enter opens the details, F adds
+                         or removes a favorite, Delete deletes, space selects or not, and
+                         Shift+F10 opens the menu.
+  In My Library          arrow keys go through them, space ticks, Enter opens, Delete
+                         removes, and Esc goes back to the wall.
+  In a file's details    left and right go to other files, F is favorite, space plays.
+  In Duplicates          up and down go through the pairs, space ticks and S swaps.
+
+Folders
+  Each kind of download has its own folder in your Save to folder: Username_Search,
+  Model_ID_Search, Model_Version_ID_Search and Tag_Search. Tag_Search was called
+  Model_Tag_Search before. A folder with the old name is renamed by itself.
+
+Duplicates
+  "Find duplicates" in My Library finds files stored more than once. "Same post saved twice"
+  is quick. "Any identical files" also finds the same file posted separately, but has to
+  read part of many files the first time. You see both files next to each other. Those under
+  "Remove" with a tick go to the Recycle Bin, those under "Keep" stay where they are.
+  "Swap" switches the two. Double-click a picture to open it. Each file is compared
+  completely with the one that is kept before it is removed, and is not downloaded again.
+  "Any identical files" shows duplicates as they are found. After "Stop" you can already
+  remove those, and a new search goes on where it stopped.
+
+Models and versions
+  Paste the link of the model's page. If it has more than one version,
+  you can choose the whole model, or tick one or more versions. "Choose versions" lets you
+  change that before you press Start. With single versions, Max files counts for each one.
+
+Files you already have
+  Files in the folder that the program didn't download itself are recognised by their
+  number and skipped. It can't tell which quality they are, so to replace them, tick
+  "Overwrite existing files".
+
+Failed files
+  "Activity" at the bottom says how many there are and offers to try them again, also after a restart.
+  Files that Civitai has removed are not kept in that list.
+
+Options
+  When something under "More options" is set while it is closed, a line under the buttons
+  says so.
+  Images + Videos        images, videos or both.
+  Include metadata       also saves a text file with the prompt and settings
+                         next to each image or video.
+  Overwrite existing     downloads files again even if you already have them, also ones you
+                         deleted. It is off again each time the program opens.
+  Max files              stops after that many new files for each creator, model, version
+                         or tag. It is set to All each time the program opens.
+  Original               what the old script called HD.
+  Standard               smaller images and videos, up to 1024 px wide (the old SD).
+  Any time and ratings   how long ago it was posted, and content rating. These start fresh
+                         each time the program opens.
+  PG PG-13 R X XXX       Civitai's five ratings, all on at first. Click one to switch it on
+                         or off. Drag across a few for a range: from PG to R is "up to R".
+                         Double-click one for only that one, and again for all. With the
+                         keyboard: arrows, space to switch, Enter for only that one. Files
+                         without a rating are only included when all are on.
+  Newest / Most liked    which files come first. For a model or tag. Use "Most
+                         liked" together with "Max files" to get only the best ones. For
+                         a tag, each model's most liked files come first.
+  Min likes              only files with at least this many likes. For a model
+                         or tag. "Get new" ignores it,
+                         because new posts have few likes yet.
+  Base models            only files made with the base models you tick, such as Flux or
+                         Pony. Also applies to "Get new". After a check with base models
+                         or a rating, the next "Newer posts only" looks at the same posts
+                         again, so nothing is missed when you change them.
+  Exclude tags           files with these tags on Civitai are skipped. The list is kept
+                         until you change it. Files you already have stay.
+  Civitai API key        optional: your own key, which you can make in your account settings
+                         on civitai.com. Civitai then sees that the questions come from your
+                         account. It is saved encrypted for your Windows user and only sent
+                         to civitai.com. Empty the box to remove it.
+  Downloads at once      how many files download at the same time. Lower this if you see
+                         many "HTTP 503" or "HTTP 429" failures.
+
+Disk space
+  The program warns below 5 GB free and stops downloading at 1 GB.
+
+Artpile is based on CivitAI_Image_grabber 1.3 by Confuzu, licensed GPL-3.0
+(https://github.com/Confuzu/CivitAI_Image_grabber). This version is under the
+same license, see source\LICENSE. If you share the program, include the source.
+
+The files you download belong to the people who made them. Follow Civitai's terms
+and each creator's wishes, and don't repost their work as your own.
+This program comes without any warranty.
